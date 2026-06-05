@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPIC – Extracurricular Performance Indicator</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blue:#0F6FFF;--gold:#FFC107;--navy:#0A1628;--white:#fff;
+  --bg:#F0F4FF;--card:#fff;--border:rgba(15,111,255,0.12);
+  --shadow:0 4px 24px rgba(15,111,255,0.10);
+  --rank1-glow:0 0 32px rgba(255,193,7,0.45),0 0 8px rgba(255,193,7,0.3);
+}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;overflow:hidden}
+
+/* SCENE WRAPPER */
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity 0.6s ease;pointer-events:none}
+.scene.active{opacity:1;pointer-events:all;position:relative;min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--navy) 0%,#1a2d5a 60%,#0F6FFF22 100%);padding:14px 24px 10px;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230F6FFF' fill-opacity='0.07'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.header-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.logo-area{display:flex;align-items:center;gap:12px}
+.epic-logo{font-family:'Montserrat',sans-serif;font-size:38px;font-weight:900;letter-spacing:-1px;background:linear-gradient(135deg,var(--gold),#fff 60%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.logo-sub{color:rgba(255,255,255,0.85);font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;line-height:1.3}
+.logo-tagline{color:var(--gold);font-size:9px;font-style:italic;font-weight:400;margin-top:2px}
+.header-right{text-align:right}
+.datetime{color:#fff;font-size:22px;font-weight:700;font-family:'Montserrat',sans-serif}
+.datetext{color:rgba(255,255,255,0.65);font-size:11px;margin-top:2px}
+.school-badge{background:rgba(255,255,255,0.1);border:1px solid rgba(255,193,7,0.3);border-radius:8px;padding:4px 10px;color:rgba(255,255,255,0.9);font-size:10px;font-weight:600;letter-spacing:0.5px;margin-top:4px;display:inline-block}
+
+/* RUNNING TEXT */
+.ticker-bar{background:linear-gradient(90deg,var(--gold),#FFD54F,var(--gold));padding:5px 0;overflow:hidden;position:relative}
+.ticker-inner{display:flex;gap:0;white-space:nowrap;animation:ticker 30s linear infinite}
+.ticker-text{font-size:11px;font-weight:700;color:var(--navy);padding:0 40px;letter-spacing:0.3px}
+.ticker-sep{color:var(--navy);opacity:0.5;padding:0 8px}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* SCENE NAV DOTS */
+.scene-dots{display:flex;gap:6px;justify-content:center;padding:8px 0;background:var(--navy)}
+.dot{width:24px;height:4px;border-radius:2px;background:rgba(255,255,255,0.2);transition:all 0.4s;cursor:pointer}
+.dot.active{background:var(--gold);width:36px}
+
+/* MAIN CONTENT */
+.content{flex:1;padding:12px 16px;overflow:hidden}
+
+/* LEADERBOARD SECTION */
+.lb-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:100%}
+.lb-panel{background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.lb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lb-title{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1px}
+.lb-badge{background:var(--blue);color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:0.5px}
+.lb-badge.ext{background:var(--gold);color:var(--navy)}
+
+/* RANK ITEMS */
+.rank-list{display:flex;flex-direction:column;gap:6px;flex:1;overflow:hidden}
+.rank-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#F8FAFF;border:1.5px solid transparent;transition:all 0.3s;position:relative;overflow:hidden}
+.rank-item.rank-1{background:linear-gradient(135deg,#FFF8E1,#FFF3CD);border-color:#FFC107;box-shadow:var(--rank1-glow);transform:scale(1.02);animation:pulse-gold 2s infinite}
+.rank-item.rank-2{background:linear-gradient(135deg,#F5F5F5,#ECECEC);border-color:#B0B0B0}
+.rank-item.rank-3{background:linear-gradient(135deg,#FFF0E8,#FFE4D0);border-color:#CD7F32}
+@keyframes pulse-gold{0%,100%{box-shadow:0 0 12px rgba(255,193,7,0.4)}50%{box-shadow:0 0 24px rgba(255,193,7,0.7),0 0 8px rgba(255,193,7,0.5)}}
+
+.rank-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-family:'Montserrat',sans-serif;flex-shrink:0}
+.rank-1 .rank-num{background:var(--gold);color:var(--navy)}
+.rank-2 .rank-num{background:#9E9E9E;color:#fff}
+.rank-3 .rank-num{background:#CD7F32;color:#fff}
+.rank-item:not(.rank-1):not(.rank-2):not(.rank-3) .rank-num{background:var(--bg);color:var(--navy);border:1px solid var(--border)}
+
+.rank-icon{font-size:20px;flex-shrink:0}
+.rank-info{flex:1;min-width:0}
+.rank-name{font-size:12px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-level{display:flex;align-items:center;gap:4px;margin-top:2px}
+.level-badge{font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;letter-spacing:0.3px}
+.level-bronze{background:#CD7F32;color:#fff}
+.level-silver{background:#9E9E9E;color:#fff}
+.level-gold{background:#FFC107;color:#1a1a1a}
+.level-platinum{background:linear-gradient(135deg,#e0f4ff,#b3e5fc);color:#006064;border:1px solid #80deea}
+.level-diamond{background:linear-gradient(135deg,#e8f5e9,#c8e6c9);color:#1b5e20;border:1px solid #a5d6a7}
+.level-master{background:linear-gradient(135deg,#ede7f6,#d1c4e9);color:#4527a0;border:1px solid #b39ddb}
+.level-legend{background:linear-gradient(135deg,var(--gold),#FF6F00);color:#fff}
+
+.trend{font-size:12px;font-weight:700;flex-shrink:0}
+.trend.up{color:#4CAF50}
+.trend.down{color:#F44336}
+.trend.same{color:#9E9E9E}
+
+.rank-right{text-align:right;flex-shrink:0}
+.rank-pts{font-family:'Montserrat',sans-serif;font-size:14px;font-weight:800;color:var(--blue)}
+.rank-pts-label{font-size:9px;color:#999;font-weight:500}
+.progress-bar{width:60px;height:4px;background:#eee;border-radius:2px;margin-top:3px;margin-left:auto}
+.progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width 1s ease}
+
+/* CROWN */
+.crown{position:absolute;top:-2px;right:8px;font-size:14px;animation:float 2s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-4px) rotate(5deg)}}
+
+/* SCENE 2 - HIGHLIGHTS */
+.highlight-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.hl-card{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--border);text-align:center;position:relative;overflow:hidden}
+.hl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.hl-card.rising::before{background:linear-gradient(90deg,#4CAF50,#8BC34A)}
+.hl-card.active::before{background:linear-gradient(90deg,var(--blue),#00BCD4)}
+.hl-card.achiever::before{background:linear-gradient(90deg,var(--gold),#FF9800)}
+.hl-icon{font-size:40px;margin-bottom:8px}
+.hl-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:#999;font-weight:700;margin-bottom:4px}
+.hl-name{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:4px;font-family:'Montserrat',sans-serif}
+.hl-stat{font-size:11px;color:var(--blue);font-weight:600}
+.hl-sub{font-size:10px;color:#aaa;margin-top:4px}
+
+/* SCENE 3 - EVENTS */
+.event-carousel{height:100%;display:flex;flex-direction:column;gap:12px}
+.event-header-big{text-align:center;margin-bottom:8px}
+.event-title-big{font-family:'Montserrat',sans-serif;font-size:20px;font-weight:900;color:var(--navy)}
+.event-subtitle{font-size:11px;color:#999;letter-spacing:1px;text-transform:uppercase}
+.event-card{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;gap:16px;align-items:center}
+.event-date-box{background:linear-gradient(135deg,var(--blue),#0050CC);color:#fff;border-radius:12px;padding:10px 14px;text-align:center;flex-shrink:0;min-width:60px}
+.event-date-day{font-size:24px;font-weight:900;font-family:'Montserrat',sans-serif;line-height:1}
+.event-date-mon{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;opacity:0.85}
+.event-details{flex:1}
+.event-name{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.event-meta{display:flex;flex-wrap:wrap;gap:6px}
+.event-tag{background:var(--bg);border:1px solid var(--border);color:var(--blue);font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+.countdown{background:linear-gradient(135deg,var(--gold),#FF8F00);color:var(--navy);font-weight:800;font-size:10px;padding:3px 8px;border-radius:20px;margin-left:auto;white-space:nowrap}
+
+/* SCENE 4 - ACHIEVEMENTS */
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ach-card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border)}
+.ach-img{width:100%;height:80px;object-fit:cover;background:linear-gradient(135deg,var(--blue),var(--gold));display:flex;align-items:center;justify-content:center;font-size:36px}
+.ach-body{padding:10px 12px}
+.ach-eskul{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--blue);font-weight:700;margin-bottom:2px}
+.ach-title{font-size:12px;font-weight:700;color:var(--navy);line-height:1.3;margin-bottom:4px}
+.ach-medal{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.medal-nasional{background:#FFF3CD;color:#856404;border:1px solid #FFC107}
+.medal-provinsi{background:#E8F5E9;color:#1B5E20;border:1px solid #4CAF50}
+.medal-kab{background:#E3F2FD;color:#0D47A1;border:1px solid #2196F3}
+.ach-date{font-size:9px;color:#bbb;margin-top:4px;font-weight:500}
+
+/* SCENE 5 - GALLERY */
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:8px;height:100%}
+.gallery-item{border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(135deg,var(--blue),var(--gold))}
+.gallery-item.tall{grid-row:span 2}
+.gallery-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:32px;flex-direction:column;gap:6px;background:linear-gradient(135deg,#1a2d5a,var(--blue))}
+.gallery-label{color:rgba(255,255,255,0.9);font-size:10px;font-weight:600;text-align:center;padding:0 8px}
+.gallery-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:8px 10px}
+.gallery-caption{color:#fff;font-size:10px;font-weight:600}
+
+/* SECTION TITLE */
+.section-title-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.section-title-bar h2{font-family:'Montserrat',sans-serif;font-size:16px;font-weight:900;color:var(--navy);text-transform:uppercase;letter-spacing:1px}
+.title-line{flex:1;height:2px;background:linear-gradient(90deg,var(--blue),transparent)}
+
+/* PROGRESS BAR ANIM */
+@keyframes grow{from{width:0}to{width:var(--w)}}
+.progress-fill{animation:grow 1.5s ease forwards}
+
+/* TRANSITION */
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.rank-item{animation:slideUp 0.4s ease both}
+.rank-item:nth-child(1){animation-delay:0.05s}
+.rank-item:nth-child(2){animation-delay:0.1s}
+.rank-item:nth-child(3){animation-delay:0.15s}
+.rank-item:nth-child(4){animation-delay:0.2s}
+.rank-item:nth-child(5){animation-delay:0.25s}
+.rank-item:nth-child(6){animation-delay:0.3s}
+.rank-item:nth-child(7){animation-delay:0.35s}
+.rank-item:nth-child(8){animation-delay:0.4s}
+
+/* AUTO SCROLL */
+.scroll-list{animation:scrollList 18s linear infinite}
+@keyframes scrollList{0%{transform:translateY(0)}80%{transform:translateY(-40%)}100%{transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo-area">
+      <div>
+        <div class="epic-logo">EPIC</div>
+        <div class="logo-sub">Extracurricular Performance Indicator</div>
+        <div class="logo-tagline">Berkompetisi, Berkarya, Menginspirasi</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="datetime" id="clock">00:00:00</div>
+      <div class="datetext" id="date-disp">Senin, 1 Januari 2025</div>
+      <div class="school-badge">SMK BOEDI OETOMO CILACAP</div>
+    </div>
+  </div>
+</div>
+
+<!-- RUNNING TEXT -->
+<div class="ticker-bar">
+  <div class="ticker-inner" id="ticker">
+    <span class="ticker-text">⭐ Setiap kegiatan bernilai. Setiap prestasi menginspirasi.</span>
+    <span class="ticker-sep">•</span>
+    <span class="ticker-text">🏆 Robotic meraih Juara 1 Tingkat Provinsi! Selamat!</span>
+    <span class="ticker-sep">•</span>
+    <span class="ticker-text">🎯 OSIS memimpin leaderboard internal minggu ini</span>
+    <span class="ticker-sep">•</span>
+    <span class="ticker-text">🚀 English Debate naik 3 peringkat! Pertahankan semangatmu!</span>
+    <span class="ticker-sep">•</span>
+    <span class="ticker-text">⭐ Setiap kegiatan bernilai. Setiap prestasi menginspirasi.</span>
+    <span class="ticker-sep">•</span>
+    <span class="ticker-text">🏆 Robotic meraih Juara 1 Tingkat Provinsi! Selamat!</span>
+    <span class="ticker-sep">•</span>
+    <span class="ticker-text">🎯 OSIS memimpin leaderboard internal minggu ini</span>
+    <span class="ticker-sep">•</span>
+    <span class="ticker-text">🚀 English Debate naik 3 peringkat! Pertahankan semangatmu!</span>
+  </div>
+</div>
+
+<!-- SCENE DOTS -->
+<div class="scene-dots">
+  <div class="dot active" onclick="goScene(0)"></div>
+  <div class="dot" onclick="goScene(1)"></div>
+  <div class="dot" onclick="goScene(2)"></div>
+  <div class="dot" onclick="goScene(3)"></div>
+  <div class="dot" onclick="goScene(4)"></div>
+</div>
+
+<!-- SCENE 1: LEADERBOARD -->
+<div class="scene active" id="scene-0">
+  <div class="content">
+    <div class="lb-grid">
+      <!-- INTERNAL -->
+      <div class="lb-panel">
+        <div class="lb-header">
+          <div class="lb-title">🏫 Leaderboard Internal</div>
+          <div class="lb-badge">8 Eskul</div>
+        </div>
+        <div class="rank-list scroll-list" id="lb-internal"></div>
+      </div>
+      <!-- EXTERNAL -->
+      <div class="lb-panel">
+        <div class="lb-header">
+          <div class="lb-title">🏆 Leaderboard Eksternal</div>
+          <div class="lb-badge ext">5 Eskul</div>
+        </div>
+        <div class="rank-list scroll-list" id="lb-external"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 2: HIGHLIGHTS -->
+<div class="scene" id="scene-1">
+  <div class="content">
+    <div class="section-title-bar">
+      <h2>🌟 Highlight Minggu Ini</h2>
+      <div class="title-line"></div>
+    </div>
+    <div class="highlight-grid">
+      <div class="hl-card rising">
+        <div class="hl-icon">📈</div>
+        <div class="hl-label">Kenaikan Poin Terbesar</div>
+        <div class="hl-name">OSIS</div>
+        <div class="hl-stat">+85 poin minggu ini</div>
+        <div class="hl-sub">Delegasi Sekolah + Pelatihan Eksternal</div>
+      </div>
+      <div class="hl-card active">
+        <div class="hl-icon">🔥</div>
+        <div class="hl-label">Eskul Paling Aktif</div>
+        <div class="hl-name">Pramuka</div>
+        <div class="hl-stat">12 kegiatan aktif</div>
+        <div class="hl-sub">Konsisten hadir setiap pertemuan</div>
+      </div>
+      <div class="hl-card achiever">
+        <div class="hl-icon">🥇</div>
+        <div class="hl-label">Prestasi Terbaru</div>
+        <div class="hl-name">Robotic</div>
+        <div class="hl-stat">Juara 1 Provinsi</div>
+        <div class="hl-sub">Olimpiade Robotik Jawa Tengah 2025</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--border)">
+        <div style="font-size:11px;color:#999;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px">📊 Perbandingan Poin Minggu Ini</div>
+        <div id="mini-chart" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+      <div style="background:linear-gradient(135deg,var(--navy),#1a2d5a);border-radius:16px;padding:14px;color:#fff">
+        <div style="font-size:11px;opacity:0.7;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:8px">💡 Motivasi Hari Ini</div>
+        <div style="font-size:13px;font-weight:600;line-height:1.5;color:var(--gold)">"Prestasi bukan tentang siapa yang paling berbakat, tapi siapa yang paling gigih."</div>
+        <div style="font-size:10px;opacity:0.6;margin-top:8px">— Bapak Kepala Sekolah</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 3: EVENTS -->
+<div class="scene" id="scene-2">
+  <div class="content">
+    <div class="section-title-bar">
+      <h2>📅 Event Ekstrakurikuler</h2>
+      <div class="title-line"></div>
+    </div>
+    <div class="event-carousel" id="event-list"></div>
+  </div>
+</div>
+
+<!-- SCENE 4: ACHIEVEMENTS -->
+<div class="scene" id="scene-3">
+  <div class="content">
+    <div class="section-title-bar">
+      <h2>🏅 Prestasi Terbaru</h2>
+      <div class="title-line"></div>
+    </div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </div>
+</div>
+
+<!-- SCENE 5: GALLERY -->
+<div class="scene" id="scene-4">
+  <div class="content" style="height:calc(100vh - 180px)">
+    <div class="section-title-bar">
+      <h2>📸 Galeri Kegiatan</h2>
+      <div class="title-line"></div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:#999;margin-bottom:10px;font-style:italic">Momen Belajar, Berkarya, dan Berprestasi</div>
+    <div class="gallery-grid" style="height:calc(100% - 60px)" id="gallery-grid"></div>
+  </div>
+</div>
+
+<script>
+// DATA
+const internalData = [
+  {name:'OSIS',icon:'🎭',pts:350,trend:'up',level:'Gold',progress:78},
+  {name:'Pramuka',icon:'⚜️',pts:310,trend:'up',level:'Gold',progress:70},
+  {name:'PMR',icon:'🏥',pts:275,trend:'same',level:'Silver',progress:62},
+  {name:'PKS',icon:'🚦',pts:240,trend:'up',level:'Silver',progress:55},
+  {name:'Career Support',icon:'💼',pts:195,trend:'down',level:'Bronze',progress:44},
+  {name:'Content Creator',icon:'🎬',pts:180,trend:'up',level:'Bronze',progress:41},
+  {name:'IPPI',icon:'🌿',pts:150,trend:'same',level:'Bronze',progress:34},
+  {name:'Pengelolaan Sampah',icon:'♻️',pts:120,trend:'down',level:'Bronze',progress:27},
+];
+const externalData = [
+  {name:'Robotic',icon:'🤖',pts:485,trend:'up',level:'Diamond',progress:95},
+  {name:'English Debate',icon:'🗣️',pts:320,trend:'up',level:'Gold',progress:72},
+  {name:'CAD',icon:'📐',pts:280,trend:'same',level:'Gold',progress:63},
+  {name:'Tari',icon:'💃',pts:210,trend:'up',level:'Silver',progress:47},
+  {name:'Volly',icon:'🏐',pts:175,trend:'down',level:'Bronze',progress:40},
+];
+const levels=['Bronze','Silver','Gold','Platinum','Diamond','Master','Legend'];
+const levelClass={Bronze:'level-bronze',Silver:'level-silver',Gold:'level-gold',Platinum:'level-platinum',Diamond:'level-diamond',Master:'level-master',Legend:'level-legend'};
+
+function buildLB(containerId, data){
+  const c=document.getElementById(containerId);
+  const max=data[0].pts;
+  c.innerHTML=data.map((d,i)=>{
+    const rank=i+1;
+    const rClass=rank<=3?'rank-'+rank:'';
+    const crown=rank===1?'<div class="crown">👑</div>':'';
+    const tClass=d.trend==='up'?'up':d.trend==='down'?'down':'same';
+    const tIcon=d.trend==='up'?'↑':d.trend==='down'?'↓':'▬';
+    const pct=Math.round((d.pts/max)*100);
+    return `<div class="rank-item ${rClass}">
+      ${crown}
+      <div class="rank-num">${rank}</div>
+      <div class="rank-icon">${d.icon}</div>
+      <div class="rank-info">
+        <div class="rank-name">${d.name}</div>
+        <div class="rank-level">
+          <span class="level-badge ${levelClass[d.level]}">${d.level}</span>
+        </div>
+        <div style="width:100%;height:3px;background:#eee;border-radius:2px;margin-top:4px">
+          <div class="progress-fill" style="--w:${pct}%;width:${pct}%;height:100%;background:linear-gradient(90deg,#0F6FFF,#FFC107);border-radius:2px"></div>
+        </div>
+      </div>
+      <div class="trend ${tClass}">${tIcon}</div>
+      <div class="rank-right">
+        <div class="rank-pts">${d.pts}</div>
+        <div class="rank-pts-label">POIN</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// MINI CHART
+function buildMiniChart(){
+  const top5=[...internalData,...externalData].sort((a,b)=>b.pts-a.pts).slice(0,6);
+  const max=top5[0].pts;
+  document.getElementById('mini-chart').innerHTML=top5.map(d=>`
+    <div style="display:flex;align-items:center;gap:6px">
+      <div style="font-size:10px;width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--navy)">${d.icon} ${d.name}</div>
+      <div style="flex:1;height:8px;background:#f0f4ff;border-radius:4px;overflow:hidden">
+        <div style="width:${Math.round(d.pts/max*100)}%;height:100%;background:linear-gradient(90deg,#0F6FFF,#FFC107);border-radius:4px;transition:width 1s"></div>
+      </div>
+      <div style="font-size:10px;font-weight:700;color:#0F6FFF;width:30px;text-align:right">${d.pts}</div>
+    </div>
+  `).join('');
+}
+
+// EVENTS
+const events=[
+  {day:'15',mon:'Jun',name:'Workshop Fotografi & Videografi',org:'Content Creator SMKBO',loc:'Ruang Multimedia',days:10},
+  {day:'22',mon:'Jun',name:'Latihan Gabungan PMR Se-Kabupaten',org:'PMI Cilacap',loc:'GOR Kabupaten',days:17},
+  {day:'05',mon:'Jul',name:'Lomba Tari Kreasi Daerah',org:'Dinas Pendidikan Jateng',loc:'Gedung Seni Purwokerto',days:30},
+  {day:'12',mon:'Jul',name:'Kompetisi Robotik Nasional',org:'Kemdikbudristek',loc:'Jakarta Convention Center',days:37},
+];
+document.getElementById('event-list').innerHTML=events.map(e=>`
+  <div class="event-card">
+    <div class="event-date-box">
+      <div class="event-date-day">${e.day}</div>
+      <div class="event-date-mon">${e.mon}</div>
+    </div>
+    <div class="event-details">
+      <div class="event-name">${e.name}</div>
+      <div class="event-meta">
+        <span class="event-tag">📍 ${e.loc}</span>
+        <span class="event-tag">🏢 ${e.org}</span>
+      </div>
+    </div>
+    <div class="countdown">${e.days} hari lagi</div>
+  </div>
+`).join('');
+
+// ACHIEVEMENTS
+const achs=[
+  {eskul:'Robotic',title:'Juara 1 Olimpiade Robotik Jawa Tengah 2025',medal:'medal-provinsi',level:'Provinsi',icon:'🤖',date:'28 Mei 2025'},
+  {eskul:'English Debate',title:'Best Speaker Lomba Debat Nasional',medal:'medal-nasional',level:'Nasional',icon:'🗣️',date:'15 Mei 2025'},
+  {eskul:'Tari',title:'Juara 2 Festival Tari Daerah Cilacap',medal:'medal-kab',level:'Kabupaten',icon:'💃',date:'10 Mei 2025'},
+  {eskul:'OSIS',title:'Delegasi Terbaik Musyawarah Pelajar Jateng',medal:'medal-provinsi',level:'Provinsi',icon:'🎭',date:'5 Mei 2025'},
+];
+document.getElementById('ach-grid').innerHTML=achs.map(a=>`
+  <div class="ach-card">
+    <div class="ach-img">${a.icon}</div>
+    <div class="ach-body">
+      <div class="ach-eskul">${a.eskul}</div>
+      <div class="ach-title">${a.title}</div>
+      <span class="ach-medal ${a.medal}">🏅 ${a.level}</span>
+      <div class="ach-date">📅 ${a.date}</div>
+    </div>
+  </div>
+`).join('');
+
+// GALLERY
+const galleryItems=[
+  {icon:'🤖',label:'Workshop Robotik',tall:true},
+  {icon:'🌿',label:'Bakti Lingkungan'},
+  {icon:'🎭',label:'Pentas Seni OSIS'},
+  {icon:'⚜️',label:'Perkemahan Pramuka'},
+  {icon:'🗣️',label:'English Debate'},
+  {icon:'💃',label:'Festival Tari'},
+];
+document.getElementById('gallery-grid').innerHTML=galleryItems.map((g,i)=>`
+  <div class="gallery-item${g.tall?' tall':''}">
+    <div class="gallery-placeholder" style="background:linear-gradient(${135+i*20}deg,#0a1628,#0F6FFF${50+i*10})">
+      <div style="font-size:${g.tall?52:36}px">${g.icon}</div>
+    </div>
+    <div class="gallery-overlay"><div class="gallery-caption">${g.label}</div></div>
+  </div>
+`).join('');
+
+// CLOCK
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.toLocaleTimeString('id-ID');
+  document.getElementById('date-disp').textContent=now.toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+setInterval(updateClock,1000);updateClock();
+
+// SCENE CONTROL
+let currentScene=0;
+const sceneDurations=[20000,10000,10000,10000,10000];
+let sceneTimer;
+
+function goScene(n){
+  document.querySelectorAll('.scene').forEach((s,i)=>{s.classList.toggle('active',i===n)});
+  document.querySelectorAll('.dot').forEach((d,i)=>{d.classList.toggle('active',i===n)});
+  currentScene=n;
+  clearTimeout(sceneTimer);
+  sceneTimer=setTimeout(nextScene,sceneDurations[n]);
+}
+function nextScene(){goScene((currentScene+1)%5)}
+
+// INIT
+buildLB('lb-internal',internalData);
+buildLB('lb-external',externalData);
+buildMiniChart();
+sceneTimer=setTimeout(nextScene,sceneDurations[0]);
+</script>
+</body>
+</html>
